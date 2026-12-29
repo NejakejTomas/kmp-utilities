@@ -16,7 +16,7 @@ public fun SnackbarHost(
         containerColor = androidx.compose.material3.SnackbarDefaults.color,
         contentColor = androidx.compose.material3.SnackbarDefaults.contentColor,
     ),
-    snackbar: @Composable ((snackbarData: SnackbarData) -> Unit) = { snackbarData ->
+    snackbar: @Composable ((snackbarData: SnackbarData<Unit>) -> Unit) = { snackbarData ->
         Snackbar(
             snackbarData = snackbarData,
             containerColor = snackbarData.visuals.colors.containerColor,
@@ -30,6 +30,35 @@ public fun SnackbarHost(
 ) {
     val snackbarHostState = LocalSnackbar.current
 
+    return SnackbarHost(
+        modifier = modifier,
+        snackbarHostState = snackbarHostState,
+        defaultColors = defaultColors,
+        snackbar = snackbar,
+        content = content
+    )
+}
+
+@Composable
+public fun <T> SnackbarHost(
+    modifier: Modifier = Modifier,
+    snackbarHostState: SnackbarHostState<T>,
+    defaultColors: SnackbarColors = SnackbarDefaults.snackbarColors(
+        containerColor = androidx.compose.material3.SnackbarDefaults.color,
+        contentColor = androidx.compose.material3.SnackbarDefaults.contentColor,
+    ),
+    snackbar: @Composable ((snackbarData: SnackbarData<T>) -> Unit) = { snackbarData ->
+        Snackbar(
+            snackbarData = snackbarData,
+            containerColor = snackbarData.visuals.colors.containerColor,
+            contentColor = snackbarData.visuals.colors.contentColor,
+            actionColor = snackbarData.visuals.colors.contentColor,
+            actionContentColor = snackbarData.visuals.colors.contentColor,
+            dismissActionContentColor = snackbarData.visuals.colors.contentColor,
+        )
+    },
+    content: @Composable () -> Unit,
+) {
     @Suppress("UnusedMaterial3ScaffoldPaddingParameter")
     Scaffold(
         modifier = modifier,
@@ -37,13 +66,15 @@ public fun SnackbarHost(
             SnackbarHost(
                 hostState = snackbarHostState.materialSnackbarHostState,
             ) { snackbarData ->
-                val snackbarColors =
-                    (snackbarData.visuals as? SnackbarVisuals)?.colors ?: defaultColors
+                @Suppress("UNCHECKED_CAST")
+                val snackbarVisuals = snackbarData.visuals as SnackbarVisuals<T>
+                val snackbarColors = snackbarVisuals.colors
 
-                val containerColor: Color =
+                val containerColor =
                     snackbarColors.containerColor.takeOrElse { defaultColors.containerColor }
-                val contentColor: Color =
+                val contentColor =
                     snackbarColors.contentColor.takeOrElse { defaultColors.contentColor }
+                val data = snackbarVisuals.data
 
                 snackbar(
                     SnackbarData(
@@ -52,7 +83,8 @@ public fun SnackbarHost(
                             colors = snackbarColors.copy(
                                 containerColor = containerColor,
                                 contentColor = contentColor,
-                            )
+                            ),
+                            data = data,
                         ),
                         performActionVal = snackbarData::performAction,
                         dismissVal = snackbarData::dismiss,

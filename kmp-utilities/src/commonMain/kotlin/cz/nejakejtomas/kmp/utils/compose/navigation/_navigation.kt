@@ -75,8 +75,8 @@ public inline fun <Route : NavKey, Screen : Route, Dialog : Route> AppNavHost(
 @Composable
 public inline fun <Route : NavKey, Screen : Route, Dialog : Route> AppNavHost(
     noinline onExit: () -> Unit,
-    modifier: Modifier = Modifier,
     backStack: NavBackStack<Route>,
+    modifier: Modifier = Modifier,
     screens: AppEntryProviderScope<Route, Screen, Dialog>.() -> Unit,
 ) {
     val dialogStrategy = remember { DialogSceneStrategy<Route>() }
